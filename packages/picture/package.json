@@ -1,0 +1,11 @@
+{
+    "name": "@m-nakasato/kobo-picture",
+    "version": "0.0.0",
+    "type": "module",
+    "description": "KOBO Framework picture module for JavaScript mini-games.",
+    "author": "m-nakasato",
+    "license": "MIT",
+    "exports": {
+        "./character": "./character/src/index.mjs"
+    }
+}
