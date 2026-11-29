@@ -5,7 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Character designer</title>
         <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
-        <script src="./script.js" defer></script>
+        <script>
+            globalThis.__DEV__ = true;
+        </script>
+        <script type="module" src="./script.js"></script>
         <style>
             * {
                 font-family: system-ui;

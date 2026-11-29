@@ -1,52 +1,18 @@
+import { blitCharacter, hsv2rgb, readChr, writeChr } from '../src/index.mjs';
+
 const COLOR_DEPTH = 16;
-
-function hsv2Rgb(h, s, v) {
-    // console.log(h, s, v);
-    const hue = h / COLOR_DEPTH + 0.02;
-    const saturation = s / (COLOR_DEPTH - 1);
-    const value = v / (COLOR_DEPTH - 1);
-
-    let r, g, b;
-    const i = Math.floor(hue * 6);
-    const f = hue * 6 - i;
-    const p = value * (1 - saturation);
-    const q = value * (1 - f * saturation);
-    const t = value * (1 - (1 - f) * saturation);
-
-    if (i % 6 === 0) {
-        r = value;
-        g = t;
-        b = p;
-    } else if (i % 6 === 1) {
-        r = q;
-        g = value;
-        b = p;
-    } else if (i % 6 === 2) {
-        r = p;
-        g = value;
-        b = t;
-    } else if (i % 6 === 3) {
-        r = p;
-        g = q;
-        b = value;
-    } else if (i % 6 === 4) {
-        r = t;
-        g = p;
-        b = value;
-    } else {
-        r = value;
-        g = p;
-        b = q;
-    }
-    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
-}
 
 function dec2hex(dec) {
     return dec.toString(16).toUpperCase().padStart(2, '0');
 }
 
 function getBgColor(value) {
-    const rgb = hsv2Rgb(parseInt(value[0], 16), parseInt(value[1], 16), parseInt(value[2], 16));
+    const rgb = hsv2rgb(
+        parseInt(value[0], 16),
+        parseInt(value[1], 16),
+        parseInt(value[2], 16),
+        COLOR_DEPTH,
+    );
     return '#' + dec2hex(rgb[0]) + dec2hex(rgb[1]) + dec2hex(rgb[2]);
 }
 
@@ -68,7 +34,7 @@ function updateColorSliderDisplay() {
         colorSlider.nextElementSibling.innerText = hsv[i].toString(16).toUpperCase();
     });
     colorSliders[0].parentElement.parentElement.style.background =
-        'rgb(' + hsv2Rgb(...hsv).join(',') + ')';
+        'rgb(' + hsv2rgb(...hsv, COLOR_DEPTH).join(',') + ')';
 }
 
 function setColorSliders(hsv) {
@@ -184,35 +150,6 @@ const palette = new Handsontable(document.querySelector('#editor .palette'), {
 
 const hexValidator = (value, callback) => callback(/^[0-9A-F]$/.test(value));
 // const octValidator = (value, callback) => callback(/^[0-7]$/.test(value));
-
-function readChr(base64Str) {
-    if (/[^A-Za-z0-9+/]/.test(base64Str)) throw new Error('Invalid Base64 character data');
-
-    const bytes = Uint8Array.fromBase64(base64Str, {
-        lastChunkHandling: 'loose',
-    });
-    const values = [];
-
-    for (const byte of bytes) {
-        values.push(byte >> 4, byte & 0x0f);
-    }
-    return values;
-}
-
-function writeChr(data) {
-    const pixels = data.join('');
-    if (!/^[0-9A-F]{64}$/.test(pixels)) {
-        throw new Error('Expected 64 hexadecimal pixel values');
-    }
-
-    const bytes = new Uint8Array(32);
-    for (let i = 0; i < bytes.length; i++) {
-        const p = i * 2;
-        bytes[i] = Number.parseInt(pixels.slice(p, p + 2), 16);
-    }
-
-    return bytes.toBase64({ omitPadding: true });
-}
 
 Handsontable.renderers.registerRenderer('bmp', (hotInstance, td, row, column, prop, value) => {
     if (value === null || document.querySelector('#editor .bmp select option') === null) return;
@@ -352,30 +289,23 @@ document.querySelector('#sampleSetting .opacity').oninput = (e) => {
     });
 };
 
-function color2hsv(color, paletteId) {
-    const paletteTbl = palette.getData();
-    // console.log(paletteTbl);
-    return paletteTbl[paletteId][color].split('');
-}
-
 function renderViewer() {
     if (canvasCtx.length === 0) return;
 
     const src = document.querySelector('#source .chr textarea').value.split(/\r\n|\n/);
+    const rgbPalette = palette.getData()[0].map((hsv) => {
+        if (typeof hsv !== 'string' || hsv.length !== 3) return null;
+        return hsv2rgb(
+            ...Array.from(hsv, (digit) => parseInt(digit, 16)),
+            COLOR_DEPTH,
+        );
+    });
+
     src.forEach((line, i) => {
         const pixels = readChr(line);
         const image = imageData[i];
         image.data.fill(0);
-
-        pixels.forEach((value, j) => {
-            if (value === 0) return;
-            const hsv = color2hsv(value, 0);
-            const rgb = hsv2Rgb(parseInt(hsv[0], 16), parseInt(hsv[1], 16), parseInt(hsv[2], 16));
-            image.data[j * 4 + 0] = rgb[0];
-            image.data[j * 4 + 1] = rgb[1];
-            image.data[j * 4 + 2] = rgb[2];
-            image.data[j * 4 + 3] = 255;
-        });
+        blitCharacter(image.data, 8, pixels, rgbPalette, 0, 0);
 
         canvasCtxTmp[i].putImageData(image, 0, 0);
         canvasCtx[i].clearRect(0, 0, 40, 40);
