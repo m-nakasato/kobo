@@ -87,29 +87,6 @@ const readChr = (Base64String) => {
     ]);
 };
 
-function lch(color) {
-    let lightness = color[0];
-    let hue = parseInt(color[1], 16);
-    let h = 0,
-        c = 0,
-        l = 0;
-    if (hue == 0) {
-        l = lightness * 30 + 40;
-    } else if (hue < 13) {
-        // h = hue * 30 + 200;
-        // h = hue * 28 + 225;
-        // h = hue * 28 + 230;
-        h = hue * 28 + 235; //
-        c = 55;
-        // c = 65;
-        //l = lightness * 25 + 25;
-        l = lightness * 26 + 35;
-    } else {
-        l = (lightness - 2) * 30 + 30;
-    }
-    return 'lch(' + l + ' ' + c + '% ' + h + ')';
-}
-
 const CHR = (
     '//X/Vf1V/VX+oPgg+CjoKA' + // 0: mario head lt
     'V/9T/0P/VV+A/6APAAMIAw' + // 1: mario head rt
@@ -126,151 +103,132 @@ const CHR = (
 )
     .match(/.{22}/g)
     .map((chr) => readChr(chr));
+// console.log(CHR);
 
-const PLT = [
-    '271618', // mario
-    '273019', // luigi
-    '27170d', // block
-].map((p) => p.match(/.{2}/g));
+//parseInt(e, 36).toString(2).padStart(16, 0).match(/../g).map(b => parseInt(b, 2));
+// const readPlt = (Base36Chr) =>
+//     parseInt(Base36Chr, 36)
+//         .toString(2)
+//         .padStart(16, 0)
+//         .match(/../g)
+//         .map((b) => parseInt(b, 2));
+
+// const PLT = [
+//     '271618', // mario
+//     // '273019', // luigi
+//     '273019', // luigi
+//     '27170d', // block
+//     // ].map((p) => p.match(/.{2}/g));
+// ].map((p) => p.match(/.{3}/g).map((c) => parseInt(c, 36)));
 
 // [0:chrId, 1:pltId, 2:x, 3:y, 4:flipH, 5:flipV, 6:priority]
 const SPR = [
-    [0, 0, 120, 128, 0, 0, 0],
-    [1, 0, 128, 128, 0, 0, 0],
-    [2, 0, 120, 136, 0, 0, 0],
-    [3, 0, 128, 136, 0, 0, 0],
-    [4, 0, 120, 144, 0, 0, 0],
-    [4, 0, 128, 144, 1, 0, 0],
-    [5, 0, 120, 152, 0, 0, 0],
-    [5, 0, 128, 152, 1, 0, 0],
+    [0, 1, 120, 128, 0, 0, 0],
+    [1, 1, 128, 128, 0, 0, 0],
+    [2, 1, 120, 136, 0, 0, 0],
+    [3, 1, 128, 136, 0, 0, 0],
+    [4, 1, 120, 144, 0, 0, 0],
+    [4, 1, 128, 144, 1, 0, 0],
+    [5, 1, 120, 152, 0, 0, 0],
+    [5, 1, 128, 152, 1, 0, 0],
 ];
 
-// [0:[ltChrId, rtChrId, lbChrId, rbChrId], 1:pltId]
-const BG_MAP_0 = [...Array(16 * 12)];
-const BG_MAP_1 = [...Array(16 * 12)];
-
-for (let i = 0; i < 16; i++) {
-    BG_MAP_0[i + 16 * 10] = [[7, 8, 9, 10], 2];
-    BG_MAP_1[i + 16 * 10] = [[7, 8, 9, 10], 2];
-}
-
-const setBgMap = (bgMap, ptnArr, plt, x, y) => {
-    bgMap[y * 16 + x] = [ptnArr, plt];
-};
-
-const setBgMapMulch = (bgMap, ptnArr, plt, coordString) => {
-    coordString
-        .match(/.{2}/g)
-        .map((coordXY) => coordXY.match(/.{1}/g).map((c) => parseInt(c, 16)))
-        .forEach((coord) => setBgMap(bgMap, ptnArr, plt, coord[0], coord[1]));
-};
-const n03 = '0010200121022203230414244050515253548090A0A192838494A4C0D0E0E1C2D2E2E3C4D4E4';
-const n47 = '20112102220313232440506041425262634454648090A0818292A283A38494A4C0D0E0C1E1E2D3D4';
-setBgMapMulch(BG_MAP_0, [6, 6, 6, 6], 2, n03);
-setBgMapMulch(BG_MAP_1, [6, 6, 6, 6], 2, n47);
-
-const buildBG = (BG_MAP) =>
-    BG_MAP.flatMap((bg, bgIdx) =>
-        bg === undefined
-            ? undefined
-            : bg[0].map((chrId, chrIdx) => [
-                  chrId,
-                  bg[1],
-                  (bgIdx % 16) * 16 + (chrIdx % 2) * 8,
-                  (bgIdx >> 4) * 16 + (chrIdx >> 1) * 8,
-              ]),
-    ).filter((bg) => bg !== undefined);
-
-const BG0 = buildBG(BG_MAP_0);
-const BG1 = buildBG(BG_MAP_1);
-
 // const SCALE = 3;
-const SCALE = 2;
-let bgColor = '12';
+// const SCALE = 1;
+// let bgColor = '12';
+const WIDTH = 256; //256, 160
+const HEIGHT = 224; //240, 224, 192, 120
 const CANVAS = document.getElementById('s');
 const canvasRenderingCtx = CANVAS.getContext('2d');
-const CANVAS_WIDTH = 256 * SCALE; //256, 160
-const CANVAS_HEIGHT = 192 * SCALE; //240, 192, 120
-CANVAS.width = CANVAS_WIDTH;
-CANVAS.height = CANVAS_HEIGHT;
-canvasRenderingCtx.scale(SCALE, SCALE);
-const offScreenCanvas = new OffscreenCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-const offScreenCanvasRenderingCtx = offScreenCanvas.getContext('2d');
+CANVAS.width = WIDTH;
+CANVAS.height = HEIGHT;
+canvasRenderingCtx.imageSmoothingEnabled = false;
 
-const drawChr = (chr) => {
-    for (let i = 0; i < 64; i++) {
-        const flipH = chr[4] ? 7 : 0,
-            flipV = chr[5] ? 56 : 0,
-            color = CHR[chr[0]][i ^ flipH ^ flipV];
-        if (color < 3) {
-            offScreenCanvasRenderingCtx.fillStyle = lch(PLT[chr[1]][color]);
-            offScreenCanvasRenderingCtx.fillRect(chr[2] + (i % 8), chr[3] + (i >> 3), 1, 1);
+const imageData = canvasRenderingCtx.createImageData(WIDTH, HEIGHT);
+const data = imageData.data;
+
+// let bgX = 0;
+// let bgSwitch = 0;
+// let bgXVelocity = 0;
+// let lastTime = 0;
+
+// const draw = (timestamp) => {
+const draw = () => {
+    // if (timestamp - lastTime > 32) {
+    // lastTime = timestamp;
+
+    for (let row = 0; row < HEIGHT; row++) {
+        // [0:chrId, 1:pltId, 2:x, 3:y, 4:flipH, 5:flipV, 6:priority]
+        const spr = SPR.filter((s) => s[3] <= row && s[3] + 7 >= row);
+        if (spr.length < 8) spr.length = 8;
+        // console.log(r, spr);
+        for (let col = 0; col < WIDTH; col++) {
+            spr.reverse()
+                .filter((s) => s[2] <= col && s[2] + 7 >= col)
+                .forEach((s) => {
+                    let r = 0,
+                        g = 0,
+                        b = 0;
+                    const cid = col - s[2];
+                    const rid = row - s[3];
+                    const index = (row * WIDTH + col) * 4;
+                    const pixel = CHR[s[0]][rid * 8 + cid];
+                    if (pixel == 1) {
+                        r = 219;
+                        g = 43;
+                    } else if (pixel == 2) {
+                        r = 139;
+                        g = 115;
+                    } else if (pixel == 0) {
+                        r = 243;
+                        g = 191;
+                        b = 63;
+                    }
+                    data[index] = r;
+                    data[index + 1] = g;
+                    data[index + 2] = b;
+                    data[index + 3] = 255;
+                });
         }
     }
-};
 
-let bgX = 0;
-let bgSwitch = 0;
-let bgXVelocity = 0;
+    canvasRenderingCtx.putImageData(imageData, 0, 0);
+    // }
 
-const draw = () => {
-    offScreenCanvasRenderingCtx.fillStyle = lch(bgColor);
-    offScreenCanvasRenderingCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-    bgX += bgXVelocity;
-    if (bgX > 256) {
-        bgX = 0;
-        bgSwitch = 1 - bgSwitch;
-    }
-    document.getElementById('debug').innerText = `bgX: ${bgX}, bgXVelocity: ${bgXVelocity}`;
-
-    SPR.filter((chr) => chr[6] === 1).forEach(drawChr);
-
-    BG0.map((chr) => [chr[0], chr[1], chr[2] - bgX + 256 * (0 + bgSwitch), chr[3]]).forEach(
-        drawChr,
-    );
-    BG1.map((chr) => [chr[0], chr[1], chr[2] - bgX + 256 * (1 - bgSwitch), chr[3]]).forEach(
-        drawChr,
-    );
-
-    SPR.filter((chr) => chr[6] === 0).forEach(drawChr);
-
-    canvasRenderingCtx.drawImage(offScreenCanvas, 0, 0);
-
-    requestAnimationFrame(draw);
+    // requestAnimationFrame(draw);
 };
 
 draw();
 
-const walkStart = () => {
-    bgXVelocity = 2;
-};
+// const walkStart = () => {
+//     bgXVelocity = 2;
+// };
 
-const walkStop = () => {
-    bgXVelocity = 0;
-};
+// const walkStop = () => {
+//     bgXVelocity = 0;
+// };
 
-document.onkeydown = (e) => {
-    // if (e.repeat || pc.energyVal < 1) return;
-    if (e.repeat) return;
-    // console.log(e.key)
-    let k = e.key;
-    // if (k == ' ') {
-    //     let target = pcAttack();
-    //     if (target) console.log(target);
-    // } //攻撃中は移動したくない
-    // if (k == 'ArrowLeft' || k == 'a') walk('x', -1);
-    // if (k == 'ArrowRight' || k == 'd') walk('x', 1);
-    // if (k == 'ArrowDown' || k == 's') walk('y', 1);
-    // if (k == 'ArrowUp' || k == 'w') walk('y', -1);
-    if (k == 'ArrowRight' || k == 'd') walkStart();
-};
-document.onkeyup = (e) => {
-    //     if (pc.energyVal < 1) return;
-    //     let k = e.key;
-    //     if (k == 'ArrowLeft' || k == 'a') stop('x');
-    //     if (k == 'ArrowRight' || k == 'd') stop('x');
-    //     if (k == 'ArrowDown' || k == 's') stop('y');
-    //     if (k == 'ArrowUp' || k == 'w') stop('y');
-    if (e.key == 'ArrowRight' || e.key == 'd') walkStop();
-};
+// document.onkeydown = (e) => {
+//     // if (e.repeat || pc.energyVal < 1) return;
+//     if (e.repeat) return;
+//     // console.log(e.key)
+//     let k = e.key;
+//     // if (k == ' ') {
+//     //     let target = pcAttack();
+//     //     if (target) console.log(target);
+//     // } //攻撃中は移動したくない
+//     // if (k == 'ArrowLeft' || k == 'a') walk('x', -1);
+//     // if (k == 'ArrowRight' || k == 'd') walk('x', 1);
+//     // if (k == 'ArrowDown' || k == 's') walk('y', 1);
+//     // if (k == 'ArrowUp' || k == 'w') walk('y', -1);
+//     if (k == 'ArrowRight' || k == 'd') walkStart();
+// };
+// document.onkeyup = (e) => {
+//     //     if (pc.energyVal < 1) return;
+//     //     let k = e.key;
+//     //     if (k == 'ArrowLeft' || k == 'a') stop('x');
+//     //     if (k == 'ArrowRight' || k == 'd') stop('x');
+//     //     if (k == 'ArrowDown' || k == 's') stop('y');
+//     //     if (k == 'ArrowUp' || k == 'w') stop('y');
+//     if (e.key == 'ArrowRight' || e.key == 'd') walkStop();
+// };
