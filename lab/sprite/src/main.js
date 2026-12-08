@@ -8,6 +8,8 @@ import {
 
 import { parse, loop, stop } from '@m-nakasato/kobo-audio/sequencer';
 
+import { readChr, hsv2rgb, blitCharacter } from '@m-nakasato/kobo-picture/character';
+
 const kms = {
     bpm: 100,
     value: '16',
@@ -77,31 +79,18 @@ document.querySelector('#stop').onclick = () => {
 //     }
 // };
 
-const readChr = (Base64String) => {
-    const TBL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-    let word;
-    return [...Base64String].flatMap((chr) => [
-        ((word = TBL.indexOf(chr)) >> 4) & 3,
-        (word >> 2) & 3,
-        word & 3,
-    ]);
-};
-
 const CHR = (
-    '//X/Vf1V/VX+oPgg+CjoKA' + // 0: mario head lt
-    'V/9T/0P/VV+A/6APAAMIAw' + // 1: mario head rt
-    '6ADqAP6A/4D/mv6a+prqmg' + // 2: mario head lb
-    'qq8qrwA/C/+m/6a/pq+mqw' + // 3: mario head rb
-    '6lqqWqpVqkUAVQBVwFXBVQ' + // 4: mario body l
-    '9VXVV9Vf1V/6r/qvqq+qrw' + // 5: mario body r
-    'VVZVVlVWqqpWVVZVVlWqqg' + // 6: block
-    'QAAVVRVVFVUVVRVVFVUVVQ' + // 7: gnd lt
-    'JAFhVmFWYVZiVmapYAJhVg' + // 8: gnd rt
-    'FVUVVaVVClUQqhUCFVZqqQ' + // 9: gnd lb
-    'YVZhVoVWhVYVVhVWFVoqqQ' + // 10: gnd rb
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAEAAAESAAASIwABIzQ' +
+    'AAAAAAAAAAAAAAAAAAAAABERAAAlIhAAZYMQAERERAA' +
+    'ABI0RAEzREQBM0R4B5RHeHqUR5h6dESZB3dJlARHd0Q' +
+    'REREQERERECHiEQASUhAAElImgB3mZoAp3d6AEREREA' +
+    'AER3mQAEd3cAAEMxAAEiEwATIioAEzIqALEzIgC7EzE' +
+    'REREAHd3oAAaqgAAqIigAIiIigCIiIoAqIigABqqAAA' +
+    'ALyxEQC8zN0AC8zNAAvMzAAAu7sAAKqqAABKqgAAREQ' +
+    '3dywAN3csADbywAAy8sAALuwAACkpAAApUVAAEREQAA' +
     ''
 )
-    .match(/.{22}/g)
+    .match(/.{43}/g)
     .map((chr) => readChr(chr));
 // console.log(CHR);
 
@@ -113,28 +102,38 @@ const CHR = (
 //         .match(/../g)
 //         .map((b) => parseInt(b, 2));
 
-// const PLT = [
-//     '271618', // mario
-//     // '273019', // luigi
-//     '273019', // luigi
-//     '27170d', // block
-//     // ].map((p) => p.match(/.{2}/g));
-// ].map((p) => p.match(/.{3}/g).map((c) => parseInt(c, 36)));
+const PLT = [
+    '0F3fbfFAA0002AE2ca0AF00f03F197ab78c886D', // mario
+].map((p) => [
+    [0, 0, 0],
+    ...p.match(/.{3}/g).map((hsv) => hsv2rgb(...Array.from(hsv, (digit) => parseInt(digit, 16)))),
+]);
+console.log(PLT);
 
-// [0:chrId, 1:pltId, 2:x, 3:y, 4:flipH, 5:flipV, 6:priority]
+// 0: x, 1: y, 2: pltId, 3: [0:chrId, 1:flipH, 2:flipV, 3:priority]
 const SPR = [
-    [0, 1, 120, 128, 0, 0, 0],
-    [1, 1, 128, 128, 0, 0, 0],
-    [2, 1, 120, 136, 0, 0, 0],
-    [3, 1, 128, 136, 0, 0, 0],
-    [4, 1, 120, 144, 0, 0, 0],
-    [4, 1, 128, 144, 1, 0, 0],
-    [5, 1, 120, 152, 0, 0, 0],
-    [5, 1, 128, 152, 1, 0, 0],
+    [
+        120,
+        128,
+        0,
+        [
+            [[0, 0], [1, 0], , [1, 0, 1], [0, 0, 1]],
+            [
+                [2, 0],
+                [3, 0],
+            ],
+            [
+                [4, 0],
+                [5, 0],
+            ],
+            [
+                [6, 0],
+                [7, 0],
+            ],
+        ],
+    ],
 ];
 
-// const SCALE = 3;
-// const SCALE = 1;
 // let bgColor = '12';
 const WIDTH = 256; //256, 160
 const HEIGHT = 224; //240, 224, 192, 120
@@ -147,57 +146,48 @@ canvasRenderingCtx.imageSmoothingEnabled = false;
 const imageData = canvasRenderingCtx.createImageData(WIDTH, HEIGHT);
 const data = imageData.data;
 
+const FPS = 20;
+const INTERVAL = 1000 / FPS;
+// console.log('INTERVAL: ' + INTERVAL);
+let lastTime = 0;
+
 // let bgX = 0;
 // let bgSwitch = 0;
 // let bgXVelocity = 0;
-// let lastTime = 0;
 
-// const draw = (timestamp) => {
-const draw = () => {
-    // if (timestamp - lastTime > 32) {
-    // lastTime = timestamp;
+const draw = (timestamp) => {
+    // const draw = () => {
+    if (timestamp - lastTime > INTERVAL) {
+        lastTime = timestamp;
 
-    for (let row = 0; row < HEIGHT; row++) {
-        // [0:chrId, 1:pltId, 2:x, 3:y, 4:flipH, 5:flipV, 6:priority]
-        const spr = SPR.filter((s) => s[3] <= row && s[3] + 7 >= row);
-        if (spr.length < 8) spr.length = 8;
-        // console.log(r, spr);
-        for (let col = 0; col < WIDTH; col++) {
-            spr.reverse()
-                .filter((s) => s[2] <= col && s[2] + 7 >= col)
-                .forEach((s) => {
-                    let r = 0,
-                        g = 0,
-                        b = 0;
-                    const cid = col - s[2];
-                    const rid = row - s[3];
-                    const index = (row * WIDTH + col) * 4;
-                    const pixel = CHR[s[0]][rid * 8 + cid];
-                    if (pixel == 1) {
-                        r = 219;
-                        g = 43;
-                    } else if (pixel == 2) {
-                        r = 139;
-                        g = 115;
-                    } else if (pixel == 0) {
-                        r = 243;
-                        g = 191;
-                        b = 63;
-                    }
-                    data[index] = r;
-                    data[index + 1] = g;
-                    data[index + 2] = b;
-                    data[index + 3] = 255;
-                });
+        for (let i = 0; i < WIDTH * HEIGHT * 4; i += 4) {
+            data[i] = 255;
+            data[i + 1] = 255;
+            data[i + 2] = 255;
+            data[i + 3] = 255;
         }
+
+        SPR[0][3].forEach((row, rowIndex) => {
+            row.forEach((sprite, colIndex) => {
+                const [chrId, flipH, flipV] = sprite;
+                blitCharacter(
+                    data,
+                    WIDTH,
+                    CHR[chrId],
+                    PLT[SPR[0][2]],
+                    SPR[0][0] + colIndex * 8,
+                    SPR[0][1] + rowIndex * 8,
+                    flipH,
+                    flipV,
+                );
+            });
+        });
+
+        canvasRenderingCtx.putImageData(imageData, 0, 0);
     }
 
-    canvasRenderingCtx.putImageData(imageData, 0, 0);
-    // }
-
-    // requestAnimationFrame(draw);
+    requestAnimationFrame(draw);
 };
-
 draw();
 
 // const walkStart = () => {
