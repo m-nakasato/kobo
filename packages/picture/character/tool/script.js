@@ -1,4 +1,4 @@
-import { blitCharacter, hsv2rgb, readChr, writeChr } from '../src/index.mjs';
+import { blitCharacter, hsv2rgb, readChr, readPlt, writeChr } from '../src/index.mjs';
 
 const COLOR_DEPTH = 16;
 
@@ -130,10 +130,6 @@ const palette = new Handsontable(document.querySelector('#editor .palette'), {
                 const hsvStr = e.detail.hsv;
                 if (activeCol !== 0 && this.getDataAtCell(activeRow, activeCol) != hsvStr) {
                     this.setDataAtCell(activeRow, activeCol, hsvStr);
-                    const source = this.getData()
-                        .map((row) => row.join(''))
-                        .join('\n');
-                    document.querySelector('#source .palette textarea').value = source;
                 }
             }
         });
@@ -198,8 +194,6 @@ Array.from({ length: 8 }, (_, i) => {
     bmpSelect.appendChild(option);
 });
 document.querySelector('#editor .bmp').appendChild(bmpSelect);
-
-document.querySelector('#editor .bmp select').onchange = () => bmp.render();
 
 const canvasCtx = [];
 const canvasCtxTmp = [];
@@ -293,25 +287,34 @@ function renderViewer() {
     if (canvasCtx.length === 0) return;
 
     const src = document.querySelector('#source .chr textarea').value.split(/\r\n|\n/);
-    const rgbPalette = palette.getData()[0].map((hsv) => {
-        if (typeof hsv !== 'string' || hsv.length !== 3) return null;
-        return hsv2rgb(
-            ...Array.from(hsv, (digit) => parseInt(digit, 16)),
-            COLOR_DEPTH,
-        );
-    });
+    const paletteId = Number(document.querySelector('#editor .bmp select').value);
+    const paletteSource = document
+        .querySelector('#source .palette textarea')
+        .value.split(/\r\n|\n/)[paletteId]
+        ?.trim();
+    const rgbPalette = paletteSource
+        ? [
+              [0, 0, 0],
+              ...readPlt(paletteSource).map((hsv) => hsv2rgb(...hsv, COLOR_DEPTH)),
+          ]
+        : null;
 
     src.forEach((line, i) => {
         const pixels = readChr(line);
         const image = imageData[i];
         image.data.fill(0);
-        blitCharacter(image.data, 8, pixels, rgbPalette, 0, 0);
+        if (rgbPalette) blitCharacter(image.data, 8, pixels, rgbPalette, 0, 0);
 
         canvasCtxTmp[i].putImageData(image, 0, 0);
         canvasCtx[i].clearRect(0, 0, 40, 40);
         canvasCtx[i].drawImage(canvasCtxTmp[i].canvas, 0, 0, 8, 8, 0, 0, 40, 40);
     });
 }
+
+document.querySelector('#editor .bmp select').onchange = () => {
+    bmp.render();
+    renderViewer();
+};
 
 bmp.addHook('afterChange', (changes) => {
     if (changes) {
@@ -326,7 +329,13 @@ bmp.addHook('afterChange', (changes) => {
     }
 });
 
-palette.addHook('afterChange', () => {
+palette.addHook('afterChange', (changes, source) => {
+    if (changes && source !== 'loadData') {
+        document.querySelector('#source .palette textarea').value = palette
+            .getData()
+            .map((row) => row.join(''))
+            .join('\n');
+    }
     bmp.render();
     renderViewer();
 });
