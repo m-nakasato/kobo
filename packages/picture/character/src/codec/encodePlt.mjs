@@ -1,8 +1,8 @@
-import { validateWritePltArgs } from '../validators/writePlt.mjs';
+import { validateEncodePltArgs } from '../validators/encodePlt.mjs';
 
-export function writePlt(hsvPalette) {
+export function encodePlt(hsvPalette) {
     if (__DEV__) {
-        validateWritePltArgs(hsvPalette);
+        validateEncodePltArgs(hsvPalette);
     }
 
     return hsvPalette

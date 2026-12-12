@@ -1,6 +1,6 @@
 import { validateBitsPerPixel } from './bitsPerPixel.mjs';
 
-export function validateWriteChrArgs(data, bitsPerPixel) {
+export function validateEncodeChrArgs(data, bitsPerPixel) {
     validateBitsPerPixel(bitsPerPixel);
     const maxValue = (1 << bitsPerPixel) - 1;
 

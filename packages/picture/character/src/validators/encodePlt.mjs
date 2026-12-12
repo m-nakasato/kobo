@@ -1,4 +1,4 @@
-export function validateWritePltArgs(hsvPalette) {
+export function validateEncodePltArgs(hsvPalette) {
     if (!Array.isArray(hsvPalette)) {
         throw new TypeError('palette must be an array of HSV triplets');
     }

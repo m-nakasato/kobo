@@ -1,18 +1,18 @@
 import {
-    validateReadChrArgs,
-    validateReadChrByteLength,
-} from '../validators/readChr.mjs';
+    validateDecodeChrArgs,
+    validateDecodeChrByteLength,
+} from '../validators/decodeChr.mjs';
 
-export function readChr(base64Str, bitsPerPixel = 4) {
+export function decodeChr(base64Str, bitsPerPixel = 4) {
     if (__DEV__) {
-        validateReadChrArgs(base64Str, bitsPerPixel);
+        validateDecodeChrArgs(base64Str, bitsPerPixel);
     }
 
     const bytes = Uint8Array.fromBase64(base64Str, {
         lastChunkHandling: 'loose',
     });
     if (__DEV__) {
-        validateReadChrByteLength(bytes, bitsPerPixel);
+        validateDecodeChrByteLength(bytes, bitsPerPixel);
     }
 
     const values = [];

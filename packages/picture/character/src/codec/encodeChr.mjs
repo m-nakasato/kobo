@@ -1,8 +1,8 @@
-import { validateWriteChrArgs } from '../validators/writeChr.mjs';
+import { validateEncodeChrArgs } from '../validators/encodeChr.mjs';
 
-export function writeChr(data, bitsPerPixel = 4) {
+export function encodeChr(data, bitsPerPixel = 4) {
     if (__DEV__) {
-        validateWriteChrArgs(data, bitsPerPixel);
+        validateEncodeChrArgs(data, bitsPerPixel);
     }
 
     const bytes = new Uint8Array((64 * bitsPerPixel) / 8);

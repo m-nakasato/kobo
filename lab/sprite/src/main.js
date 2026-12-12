@@ -8,7 +8,7 @@ import {
 
 import { parse, loop, stop } from '@m-nakasato/kobo-audio/sequencer';
 
-import { readChr, readPlt, hsv2rgb, blitCharacter } from '@m-nakasato/kobo-picture/character';
+import { decodeChr, decodePlt, hsv2rgb, blitCharacter } from '@m-nakasato/kobo-picture/character';
 
 const kms = {
     bpm: 100,
@@ -91,11 +91,11 @@ const CHR = (
     ''
 )
     .match(/.{43}/g)
-    .map((chr) => readChr(chr));
+    .map((chr) => decodeChr(chr));
 // console.log(CHR);
 
 //parseInt(e, 36).toString(2).padStart(16, 0).match(/../g).map(b => parseInt(b, 2));
-// const readPlt = (Base36Chr) =>
+// const decodePlt = (Base36Chr) =>
 //     parseInt(Base36Chr, 36)
 //         .toString(2)
 //         .padStart(16, 0)
@@ -106,7 +106,7 @@ const PLT = [
     '0F3fbfFAA0002AE2ca0AF00f03F197ab78c886D', // mario
 ].map((encoded) => [
     [0, 0, 0],
-    ...readPlt(encoded).map((hsv) => hsv2rgb(...hsv)),
+    ...decodePlt(encoded).map((hsv) => hsv2rgb(...hsv)),
 ]);
 console.log(PLT);
 

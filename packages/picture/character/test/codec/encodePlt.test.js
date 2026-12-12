@@ -1,21 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readPlt, writePlt } from '../../src/index.mjs';
+import { decodePlt, encodePlt } from '../../src/index.mjs';
 
 global.__DEV__ = true;
 
-test('writePlt encodes HSV triplets as uppercase hexadecimal', () => {
+test('encodePlt encodes HSV triplets as uppercase hexadecimal', () => {
     const palette = [
         [3, 3, 3],
         [0, 0, 15],
     ];
 
-    assert.equal(writePlt(palette), '33300F');
-    assert.deepEqual(readPlt(writePlt(palette)), palette);
+    assert.equal(encodePlt(palette), '33300F');
+    assert.deepEqual(decodePlt(encodePlt(palette)), palette);
 });
 
-test('writePlt rejects invalid palettes', () => {
-    assert.throws(() => writePlt(null), {
+test('encodePlt rejects invalid palettes', () => {
+    assert.throws(() => encodePlt(null), {
         name: 'TypeError',
         message: 'palette must be an array of HSV triplets',
     });
@@ -29,7 +29,7 @@ test('writePlt rejects invalid palettes', () => {
         [[0, 0, 1.5]],
         [new Array(3)],
     ]) {
-        assert.throws(() => writePlt(palette), {
+        assert.throws(() => encodePlt(palette), {
             name: 'RangeError',
         });
     }

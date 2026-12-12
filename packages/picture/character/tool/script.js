@@ -1,4 +1,4 @@
-import { blitCharacter, hsv2rgb, readChr, readPlt, writeChr } from '../src/index.mjs';
+import { blitCharacter, decodeChr, decodePlt, encodeChr, hsv2rgb } from '../src/index.mjs';
 
 const COLOR_DEPTH = 16;
 
@@ -201,7 +201,7 @@ const imageData = [];
 
 function loadCharacterToBmp(index) {
     const src = document.querySelector('#source .chr textarea').value.split(/\r\n|\n/);
-    const pixels = readChr(src[index]);
+    const pixels = decodeChr(src[index]);
     const data = Array.from({ length: 8 }, (_, row) =>
         pixels.slice(row * 8, (row + 1) * 8).map((value) => value.toString(16).toUpperCase()),
     );
@@ -295,12 +295,12 @@ function renderViewer() {
     const rgbPalette = paletteSource
         ? [
               [0, 0, 0],
-              ...readPlt(paletteSource).map((hsv) => hsv2rgb(...hsv, COLOR_DEPTH)),
+              ...decodePlt(paletteSource).map((hsv) => hsv2rgb(...hsv, COLOR_DEPTH)),
           ]
         : null;
 
     src.forEach((line, i) => {
-        const pixels = readChr(line);
+        const pixels = decodeChr(line);
         const image = imageData[i];
         image.data.fill(0);
         if (rgbPalette) blitCharacter(image.data, 8, pixels, rgbPalette, 0, 0);
@@ -323,7 +323,7 @@ bmp.addHook('afterChange', (changes) => {
         const lines = src.value.split(/\r\n|\n/);
         const viewId = document.querySelector('#viewer canvas.current')?.id;
         const index = viewId ? Number(viewId.slice(-2, -1)) * 2 + Number(viewId.slice(-1)) : 0;
-        lines[index] = writeChr(data);
+        lines[index] = encodeChr(data);
         src.value = lines.join('\n');
         renderViewer();
     }

@@ -1,4 +1,4 @@
-export function validateReadPltArgs(encoded) {
+export function validateDecodePltArgs(encoded) {
     if (typeof encoded !== 'string') {
         throw new TypeError('palette must be a hexadecimal HSV string');
     }

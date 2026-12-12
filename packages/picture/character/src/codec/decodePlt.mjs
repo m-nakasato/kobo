@@ -1,8 +1,8 @@
-import { validateReadPltArgs } from '../validators/readPlt.mjs';
+import { validateDecodePltArgs } from '../validators/decodePlt.mjs';
 
-export function readPlt(encoded) {
+export function decodePlt(encoded) {
     if (__DEV__) {
-        validateReadPltArgs(encoded);
+        validateDecodePltArgs(encoded);
     }
 
     return encoded
