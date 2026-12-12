@@ -343,11 +343,7 @@ palette.addHook('afterChange', (changes, source) => {
 document.querySelector('#source .palette textarea').onchange = (e) => {
     e.target.value = e.target.value.toUpperCase();
     const paletteTbl = e.target.value.split(/\r\n|\n/).map((line) => {
-        const cells = line.match(/.{3}/g);
-        if (cells !== null) {
-            cells.unshift(null);
-            return cells;
-        }
+        return [null, ...(line.match(/.{3}/g) ?? [])];
     });
     palette.loadData(paletteTbl);
 };
