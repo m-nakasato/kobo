@@ -54,7 +54,7 @@ export function validatePlayArgs(noteNumber, options, waves) {
             );
         if (options.env[2] < 0 || options.env[2] > 1)
             throw new Error('Invalid envelope sustain level');
-        options.env.forEach(value => {
+        options.env.forEach((value) => {
             if (Number.isNaN(value) || value < 0) throw new Error('Invalid envelope value');
         });
     }

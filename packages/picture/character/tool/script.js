@@ -47,7 +47,9 @@ function setColorSliders(hsv) {
 function dispatchPaletteColorChange(hsv) {
     document
         .querySelector('#editor .palette')
-        .dispatchEvent(new CustomEvent('paletteColorChange', { detail: { hsv: hsv.toUpperCase() } }));
+        .dispatchEvent(
+            new CustomEvent('paletteColorChange', { detail: { hsv: hsv.toUpperCase() } }),
+        );
 }
 
 colorSliders.forEach((colorSlider) => {
@@ -290,13 +292,10 @@ function renderViewer() {
     const paletteId = Number(document.querySelector('#editor .bmp select').value);
     const paletteSource = document
         .querySelector('#source .palette textarea')
-        .value.split(/\r\n|\n/)[paletteId]
-        ?.trim();
+        .value.split(/\r\n|\n/)
+        [paletteId]?.trim();
     const rgbPalette = paletteSource
-        ? [
-              [0, 0, 0],
-              ...decodePlt(paletteSource).map((hsv) => hsv2rgb(...hsv, COLOR_DEPTH)),
-          ]
+        ? [[0, 0, 0], ...decodePlt(paletteSource).map((hsv) => hsv2rgb(...hsv, COLOR_DEPTH))]
         : null;
 
     src.forEach((line, i) => {
