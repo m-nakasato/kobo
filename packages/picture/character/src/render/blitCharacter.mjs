@@ -4,9 +4,19 @@ const CHARACTER_WIDTH = 8;
 const CHARACTER_HEIGHT = 8;
 const PIXEL_COUNT = CHARACTER_WIDTH * CHARACTER_HEIGHT;
 
-export function blitCharacter(target, targetWidth, pixels, palette, x, y) {
+export function blitCharacter(target, targetWidth, pixels, palette, x, y, flipH = 0, flipV = 0) {
     if (__DEV__) {
-        validateBlitCharacterArgs(target, targetWidth, pixels, palette, x, y, PIXEL_COUNT);
+        validateBlitCharacterArgs(
+            target,
+            targetWidth,
+            pixels,
+            palette,
+            x,
+            y,
+            flipH,
+            flipV,
+            PIXEL_COUNT,
+        );
     }
 
     const rgbPalette = Array(16);
@@ -22,7 +32,9 @@ export function blitCharacter(target, targetWidth, pixels, palette, x, y) {
         if (targetY < 0 || targetY >= targetHeight) continue;
 
         for (let col = 0; col < CHARACTER_WIDTH; col++) {
-            const colorIndex = pixels[row * CHARACTER_WIDTH + col];
+            const sourceRow = flipV === 1 ? CHARACTER_HEIGHT - 1 - row : row;
+            const sourceCol = flipH === 1 ? CHARACTER_WIDTH - 1 - col : col;
+            const colorIndex = pixels[sourceRow * CHARACTER_WIDTH + sourceCol];
             const rgb = rgbPalette[colorIndex];
             const targetX = x + col;
             if (colorIndex === 0 || targetX < 0 || targetX >= targetWidth) continue;

@@ -32,6 +32,29 @@ test('blitCharacter lets later characters overwrite earlier colors', () => {
     assert.deepEqual(Array.from(target.slice(4, 8)), [0, 0, 255, 255]);
 });
 
+test('blitCharacter flips pixels horizontally and vertically', () => {
+    const pixels = createPixels();
+    pixels[0] = 1;
+    const palette = [null, [100, 150, 200]];
+    const horizontalTarget = new Uint8ClampedArray(8 * 8 * 4);
+    const verticalTarget = new Uint8ClampedArray(8 * 8 * 4);
+    const bothTarget = new Uint8ClampedArray(8 * 8 * 4);
+
+    blitCharacter(horizontalTarget, 8, pixels, palette, 0, 0, 1);
+    blitCharacter(verticalTarget, 8, pixels, palette, 0, 0, 0, 1);
+    blitCharacter(bothTarget, 8, pixels, palette, 0, 0, 1, 1);
+
+    assert.deepEqual(Array.from(horizontalTarget.slice(7 * 4, 8 * 4)), [100, 150, 200, 255]);
+    assert.deepEqual(
+        Array.from(verticalTarget.slice(7 * 8 * 4, 7 * 8 * 4 + 4)),
+        [100, 150, 200, 255],
+    );
+    assert.deepEqual(
+        Array.from(bothTarget.slice((7 * 8 + 7) * 4, (7 * 8 + 8) * 4)),
+        [100, 150, 200, 255],
+    );
+});
+
 test('blitCharacter clips pixels outside the target buffer', () => {
     const target = new Uint8ClampedArray(4 * 4 * 4);
     const pixels = createPixels();
@@ -69,5 +92,9 @@ test('blitCharacter rejects malformed pixels and missing palette entries', () =>
     assert.throws(
         () => blitCharacter(target, 8, pixels, [null, [0, 0, 0]], 0.5, 0),
         /x and y must be integer pixel coordinates/,
+    );
+    assert.throws(
+        () => blitCharacter(target, 8, pixels, [null, [0, 0, 0]], 0, 0, 2),
+        /flipH and flipV must be 0 or 1/,
     );
 });

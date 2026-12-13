@@ -1,4 +1,14 @@
-export function validateBlitCharacterArgs(target, targetWidth, pixels, palette, x, y, pixelCount) {
+export function validateBlitCharacterArgs(
+    target,
+    targetWidth,
+    pixels,
+    palette,
+    x,
+    y,
+    flipH,
+    flipV,
+    pixelCount,
+) {
     if (!(target instanceof Uint8ClampedArray) || target.length === 0) {
         throw new TypeError('target must be a non-empty Uint8ClampedArray');
     }
@@ -23,6 +33,9 @@ export function validateBlitCharacterArgs(target, targetWidth, pixels, palette, 
     }
     if (!Number.isInteger(x) || !Number.isInteger(y)) {
         throw new TypeError('x and y must be integer pixel coordinates');
+    }
+    if (![0, 1].includes(flipH) || ![0, 1].includes(flipV)) {
+        throw new RangeError('flipH and flipV must be 0 or 1');
     }
 
     const validatedPaletteEntries = new Set();
