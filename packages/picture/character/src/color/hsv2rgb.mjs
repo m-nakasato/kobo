@@ -10,36 +10,37 @@ export function hsv2rgb(h, s, v, colorDepth = 16) {
     const value = v / (colorDepth - 1);
 
     let r, g, b;
-    const i = Math.floor(hue * 6);
-    const f = hue * 6 - i;
-    const p = value * (1 - saturation);
-    const q = value * (1 - f * saturation);
-    const t = value * (1 - (1 - f) * saturation);
+    const hueSectorPosition = hue * 6;
+    const hueSectorIndex = Math.floor(hueSectorPosition);
+    const hueSectorFraction = hueSectorPosition - hueSectorIndex;
+    const minimumChannelValue = value * (1 - saturation);
+    const descendingChannelValue = value * (1 - hueSectorFraction * saturation);
+    const ascendingChannelValue = value * (1 - (1 - hueSectorFraction) * saturation);
 
-    if (i % 6 === 0) {
+    if (hueSectorIndex % 6 === 0) {
         r = value;
-        g = t;
-        b = p;
-    } else if (i % 6 === 1) {
-        r = q;
+        g = ascendingChannelValue;
+        b = minimumChannelValue;
+    } else if (hueSectorIndex % 6 === 1) {
+        r = descendingChannelValue;
         g = value;
-        b = p;
-    } else if (i % 6 === 2) {
-        r = p;
+        b = minimumChannelValue;
+    } else if (hueSectorIndex % 6 === 2) {
+        r = minimumChannelValue;
         g = value;
-        b = t;
-    } else if (i % 6 === 3) {
-        r = p;
-        g = q;
+        b = ascendingChannelValue;
+    } else if (hueSectorIndex % 6 === 3) {
+        r = minimumChannelValue;
+        g = descendingChannelValue;
         b = value;
-    } else if (i % 6 === 4) {
-        r = t;
-        g = p;
+    } else if (hueSectorIndex % 6 === 4) {
+        r = ascendingChannelValue;
+        g = minimumChannelValue;
         b = value;
     } else {
         r = value;
-        g = p;
-        b = q;
+        g = minimumChannelValue;
+        b = descendingChannelValue;
     }
     return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
 }
