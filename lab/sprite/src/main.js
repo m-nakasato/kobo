@@ -79,6 +79,7 @@ document.querySelector('#stop').onclick = () => {
 //     }
 // };
 
+/* cspell:disable */
 const CHR = (
     'AAAAAAAAAAAAAAAAAAAAAAAAAAEAAAESAAASIwABIzQ' +
     'AAAAAAAAAAAAAAAAAAAAABERAAAlIhAAZYMQAERERAA' +
@@ -92,6 +93,8 @@ const CHR = (
 )
     .match(/.{43}/g)
     .map((chr) => decodeChr(chr));
+/* cspell:enable */
+
 // console.log(CHR);
 
 //parseInt(e, 36).toString(2).padStart(16, 0).match(/../g).map(b => parseInt(b, 2));
@@ -104,22 +107,34 @@ const CHR = (
 
 const PLT = [
     '0F3fbfFAA0002AE2ca0AF00f03F197ab78c886D', // mario
+    '200613412000653540633666655320013244355',
 ].map((encoded) => [[0, 0, 0], ...decodePlt(encoded).map((hsv) => hsv2rgb(...hsv))]);
 console.log(PLT);
 
-// 0: x, 1: y, 2: pltId, 3: [0:chrId, 1:flipH, 2:flipV, 3:priority]
+// x, y, plt, chr: [chr, flipH, flipV, priority]
 const SPR = [
-    [
-        120,
-        128,
-        0,
-        [
+    {
+        x: 120,
+        y: 128,
+        plt: 0,
+        chr: [
             [[0], [1], , [1, 1], [0, 1], , [6, , 1], [7, , 1]],
             [[2], [3], , [3, 1], [2, 1], , [4, , 1], [5, , 1]],
             [[4], [5], , [5, 1], [4, 1], , [2, , 1], [3, , 1]],
             [[6], [7], , [7, 1], [6, 1], , [0, , 1], [1, , 1]],
         ],
-    ],
+    },
+    {
+        x: 0,
+        y: 0,
+        plt: 1,
+        chr: [
+            [[0], [1], , [1, 1], [0, 1], , [6, , 1], [7, , 1]],
+            [[2], [3], , [3, 1], [2, 1], , [4, , 1], [5, , 1]],
+            [[4], [5], , [5, 1], [4, 1], , [2, , 1], [3, , 1]],
+            [[6], [7], , [7, 1], [6, 1], , [0, , 1], [1, , 1]],
+        ],
+    },
 ];
 
 // let bgColor = '12';
@@ -155,19 +170,21 @@ const draw = (timestamp) => {
             data[i + 3] = 255;
         }
 
-        SPR[0][3].forEach((row, rowIndex) => {
-            row.forEach((sprite, colIndex) => {
-                const [chrId, flipH, flipV] = sprite;
-                blitCharacter(
-                    data,
-                    WIDTH,
-                    CHR[chrId],
-                    PLT[SPR[0][2]],
-                    SPR[0][0] + colIndex * 8,
-                    SPR[0][1] + rowIndex * 8,
-                    flipH,
-                    flipV,
-                );
+        SPR.forEach((spr) => {
+            spr.chr.forEach((row, rowIndex) => {
+                row.forEach((col, colIndex) => {
+                    const [chrId, flipH, flipV] = col;
+                    blitCharacter(
+                        data,
+                        WIDTH,
+                        CHR[chrId],
+                        PLT[spr.plt],
+                        spr.x + colIndex * 8,
+                        spr.y + rowIndex * 8,
+                        flipH,
+                        flipV,
+                    );
+                });
             });
         });
 
