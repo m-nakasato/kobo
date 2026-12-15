@@ -8,6 +8,8 @@ import {
 
 import { parse, loop, stop } from '@m-nakasato/kobo-audio/sequencer';
 
+import { decodeChr, decodePlt, hsv2rgb, blitCharacter } from '@m-nakasato/kobo-picture/character';
+
 const kms = {
     bpm: 100,
     value: '16',
@@ -77,200 +79,154 @@ document.querySelector('#stop').onclick = () => {
 //     }
 // };
 
-const readChr = (Base64String) => {
-    const TBL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-    let word;
-    return [...Base64String].flatMap((chr) => [
-        ((word = TBL.indexOf(chr)) >> 4) & 3,
-        (word >> 2) & 3,
-        word & 3,
-    ]);
-};
-
-function lch(color) {
-    let lightness = color[0];
-    let hue = parseInt(color[1], 16);
-    let h = 0,
-        c = 0,
-        l = 0;
-    if (hue == 0) {
-        l = lightness * 30 + 40;
-    } else if (hue < 13) {
-        // h = hue * 30 + 200;
-        // h = hue * 28 + 225;
-        // h = hue * 28 + 230;
-        h = hue * 28 + 235; //
-        c = 55;
-        // c = 65;
-        //l = lightness * 25 + 25;
-        l = lightness * 26 + 35;
-    } else {
-        l = (lightness - 2) * 30 + 30;
-    }
-    return 'lch(' + l + ' ' + c + '% ' + h + ')';
-}
-
+/* cspell:disable */
 const CHR = (
-    '//X/Vf1V/VX+oPgg+CjoKA' + // 0: mario head lt
-    'V/9T/0P/VV+A/6APAAMIAw' + // 1: mario head rt
-    '6ADqAP6A/4D/mv6a+prqmg' + // 2: mario head lb
-    'qq8qrwA/C/+m/6a/pq+mqw' + // 3: mario head rb
-    '6lqqWqpVqkUAVQBVwFXBVQ' + // 4: mario body l
-    '9VXVV9Vf1V/6r/qvqq+qrw' + // 5: mario body r
-    'VVZVVlVWqqpWVVZVVlWqqg' + // 6: block
-    'QAAVVRVVFVUVVRVVFVUVVQ' + // 7: gnd lt
-    'JAFhVmFWYVZiVmapYAJhVg' + // 8: gnd rt
-    'FVUVVaVVClUQqhUCFVZqqQ' + // 9: gnd lb
-    'YVZhVoVWhVYVVhVWFVoqqQ' + // 10: gnd rb
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAEAAAESAAASIwABIzQ' +
+    'AAAAAAAAAAAAAAAAAAAAABERAAAlIhAAZYMQAERERAA' +
+    'ABI0RAEzREQBM0R4B5RHeHqUR5h6dESZB3dJlARHd0Q' +
+    'REREQERERECHiEQASUhAAElImgB3mZoAp3d6AEREREA' +
+    'AER3mQAEd3cAAEMxAAEiEwATIioAEzIqALEzIgC7EzE' +
+    'REREAHd3oAAaqgAAqIigAIiIigCIiIoAqIigABqqAAA' +
+    'ALyxEQC8zN0AC8zNAAvMzAAAu7sAAKqqAABKqgAAREQ' +
+    '3dywAN3csADbywAAy8sAALuwAACkpAAApUVAAEREQAA' +
     ''
 )
-    .match(/.{22}/g)
-    .map((chr) => readChr(chr));
+    .match(/.{43}/g)
+    .map((chr) => decodeChr(chr));
+/* cspell:enable */
+
+// console.log(CHR);
+
+//parseInt(e, 36).toString(2).padStart(16, 0).match(/../g).map(b => parseInt(b, 2));
+// const decodePlt = (Base36Chr) =>
+//     parseInt(Base36Chr, 36)
+//         .toString(2)
+//         .padStart(16, 0)
+//         .match(/../g)
+//         .map((b) => parseInt(b, 2));
 
 const PLT = [
-    '271618', // mario
-    '273019', // luigi
-    '27170d', // block
-].map((p) => p.match(/.{2}/g));
+    '0F3fbfFAA0002AE2ca0AF00f03F197ab78c886D', // mario
+    '200613412000653540633666655320013244355',
+].map((encoded) => [
+    [0, 0, 0],
+    ...decodePlt(encoded).map((hsv) => hsv2rgb(...hsv)),
+]);
+console.log(PLT);
 
-// [0:chrId, 1:pltId, 2:x, 3:y, 4:flipH, 5:flipV, 6:priority]
+// x, y, plt, chr: [chr, flipH, flipV, priority]
 const SPR = [
-    [0, 0, 120, 128, 0, 0, 0],
-    [1, 0, 128, 128, 0, 0, 0],
-    [2, 0, 120, 136, 0, 0, 0],
-    [3, 0, 128, 136, 0, 0, 0],
-    [4, 0, 120, 144, 0, 0, 0],
-    [4, 0, 128, 144, 1, 0, 0],
-    [5, 0, 120, 152, 0, 0, 0],
-    [5, 0, 128, 152, 1, 0, 0],
+    {
+        x: 120,
+        y: 128,
+        plt: 0,
+        chr: [
+            [[0], [1], , [1, 1], [0, 1], , [6, , 1], [7, , 1]],
+            [[2], [3], , [3, 1], [2, 1], , [4, , 1], [5, , 1]],
+            [[4], [5], , [5, 1], [4, 1], , [2, , 1], [3, , 1]],
+            [[6], [7], , [7, 1], [6, 1], , [0, , 1], [1, , 1]],
+        ],
+    },
+    {
+        x: 0,
+        y: 0,
+        plt: 1,
+        chr: [
+            [[0], [1], , [1, 1], [0, 1], , [6, , 1], [7, , 1]],
+            [[2], [3], , [3, 1], [2, 1], , [4, , 1], [5, , 1]],
+            [[4], [5], , [5, 1], [4, 1], , [2, , 1], [3, , 1]],
+            [[6], [7], , [7, 1], [6, 1], , [0, , 1], [1, , 1]],
+        ],
+    },
 ];
 
-// [0:[ltChrId, rtChrId, lbChrId, rbChrId], 1:pltId]
-const BG_MAP_0 = [...Array(16 * 12)];
-const BG_MAP_1 = [...Array(16 * 12)];
-
-for (let i = 0; i < 16; i++) {
-    BG_MAP_0[i + 16 * 10] = [[7, 8, 9, 10], 2];
-    BG_MAP_1[i + 16 * 10] = [[7, 8, 9, 10], 2];
-}
-
-const setBgMap = (bgMap, ptnArr, plt, x, y) => {
-    bgMap[y * 16 + x] = [ptnArr, plt];
-};
-
-const setBgMapMulch = (bgMap, ptnArr, plt, coordString) => {
-    coordString
-        .match(/.{2}/g)
-        .map((coordXY) => coordXY.match(/.{1}/g).map((c) => parseInt(c, 16)))
-        .forEach((coord) => setBgMap(bgMap, ptnArr, plt, coord[0], coord[1]));
-};
-const n03 = '0010200121022203230414244050515253548090A0A192838494A4C0D0E0E1C2D2E2E3C4D4E4';
-const n47 = '20112102220313232440506041425262634454648090A0818292A283A38494A4C0D0E0C1E1E2D3D4';
-setBgMapMulch(BG_MAP_0, [6, 6, 6, 6], 2, n03);
-setBgMapMulch(BG_MAP_1, [6, 6, 6, 6], 2, n47);
-
-const buildBG = (BG_MAP) =>
-    BG_MAP.flatMap((bg, bgIdx) =>
-        bg === undefined
-            ? undefined
-            : bg[0].map((chrId, chrIdx) => [
-                  chrId,
-                  bg[1],
-                  (bgIdx % 16) * 16 + (chrIdx % 2) * 8,
-                  (bgIdx >> 4) * 16 + (chrIdx >> 1) * 8,
-              ]),
-    ).filter((bg) => bg !== undefined);
-
-const BG0 = buildBG(BG_MAP_0);
-const BG1 = buildBG(BG_MAP_1);
-
-// const SCALE = 3;
-const SCALE = 2;
-let bgColor = '12';
+// let bgColor = '12';
+const WIDTH = 256; //256, 160
+const HEIGHT = 224; //240, 224, 192, 120
 const CANVAS = document.getElementById('s');
 const canvasRenderingCtx = CANVAS.getContext('2d');
-const CANVAS_WIDTH = 256 * SCALE; //256, 160
-const CANVAS_HEIGHT = 192 * SCALE; //240, 192, 120
-CANVAS.width = CANVAS_WIDTH;
-CANVAS.height = CANVAS_HEIGHT;
-canvasRenderingCtx.scale(SCALE, SCALE);
-const offScreenCanvas = new OffscreenCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-const offScreenCanvasRenderingCtx = offScreenCanvas.getContext('2d');
+CANVAS.width = WIDTH;
+CANVAS.height = HEIGHT;
+canvasRenderingCtx.imageSmoothingEnabled = false;
 
-const drawChr = (chr) => {
-    for (let i = 0; i < 64; i++) {
-        const flipH = chr[4] ? 7 : 0,
-            flipV = chr[5] ? 56 : 0,
-            color = CHR[chr[0]][i ^ flipH ^ flipV];
-        if (color < 3) {
-            offScreenCanvasRenderingCtx.fillStyle = lch(PLT[chr[1]][color]);
-            offScreenCanvasRenderingCtx.fillRect(chr[2] + (i % 8), chr[3] + (i >> 3), 1, 1);
+const imageData = canvasRenderingCtx.createImageData(WIDTH, HEIGHT);
+const data = imageData.data;
+
+const FPS = 20;
+const INTERVAL = 1000 / FPS;
+// console.log('INTERVAL: ' + INTERVAL);
+let lastTime = 0;
+
+// let bgX = 0;
+// let bgSwitch = 0;
+// let bgXVelocity = 0;
+
+const draw = (timestamp) => {
+    // const draw = () => {
+    if (timestamp - lastTime > INTERVAL) {
+        lastTime = timestamp;
+
+        for (let i = 0; i < WIDTH * HEIGHT * 4; i += 4) {
+            data[i] = 255;
+            data[i + 1] = 255;
+            data[i + 2] = 255;
+            data[i + 3] = 255;
         }
+
+        SPR.forEach((spr) => {
+            spr.chr.forEach((row, rowIndex) => {
+                row.forEach((col, colIndex) => {
+                    const [chrId, flipH, flipV] = col;
+                    blitCharacter(
+                        data,
+                        WIDTH,
+                        CHR[chrId],
+                        PLT[spr.plt],
+                        spr.x + colIndex * 8,
+                        spr.y + rowIndex * 8,
+                        flipH,
+                        flipV,
+                    );
+                });
+            });
+        });
+
+        canvasRenderingCtx.putImageData(imageData, 0, 0);
     }
-};
-
-let bgX = 0;
-let bgSwitch = 0;
-let bgXVelocity = 0;
-
-const draw = () => {
-    offScreenCanvasRenderingCtx.fillStyle = lch(bgColor);
-    offScreenCanvasRenderingCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-    bgX += bgXVelocity;
-    if (bgX > 256) {
-        bgX = 0;
-        bgSwitch = 1 - bgSwitch;
-    }
-    document.getElementById('debug').innerText = `bgX: ${bgX}, bgXVelocity: ${bgXVelocity}`;
-
-    SPR.filter((chr) => chr[6] === 1).forEach(drawChr);
-
-    BG0.map((chr) => [chr[0], chr[1], chr[2] - bgX + 256 * (0 + bgSwitch), chr[3]]).forEach(
-        drawChr,
-    );
-    BG1.map((chr) => [chr[0], chr[1], chr[2] - bgX + 256 * (1 - bgSwitch), chr[3]]).forEach(
-        drawChr,
-    );
-
-    SPR.filter((chr) => chr[6] === 0).forEach(drawChr);
-
-    canvasRenderingCtx.drawImage(offScreenCanvas, 0, 0);
 
     requestAnimationFrame(draw);
 };
-
 draw();
 
-const walkStart = () => {
-    bgXVelocity = 2;
-};
+// const walkStart = () => {
+//     bgXVelocity = 2;
+// };
 
-const walkStop = () => {
-    bgXVelocity = 0;
-};
+// const walkStop = () => {
+//     bgXVelocity = 0;
+// };
 
-document.onkeydown = (e) => {
-    // if (e.repeat || pc.energyVal < 1) return;
-    if (e.repeat) return;
-    // console.log(e.key)
-    let k = e.key;
-    // if (k == ' ') {
-    //     let target = pcAttack();
-    //     if (target) console.log(target);
-    // } //攻撃中は移動したくない
-    // if (k == 'ArrowLeft' || k == 'a') walk('x', -1);
-    // if (k == 'ArrowRight' || k == 'd') walk('x', 1);
-    // if (k == 'ArrowDown' || k == 's') walk('y', 1);
-    // if (k == 'ArrowUp' || k == 'w') walk('y', -1);
-    if (k == 'ArrowRight' || k == 'd') walkStart();
-};
-document.onkeyup = (e) => {
-    //     if (pc.energyVal < 1) return;
-    //     let k = e.key;
-    //     if (k == 'ArrowLeft' || k == 'a') stop('x');
-    //     if (k == 'ArrowRight' || k == 'd') stop('x');
-    //     if (k == 'ArrowDown' || k == 's') stop('y');
-    //     if (k == 'ArrowUp' || k == 'w') stop('y');
-    if (e.key == 'ArrowRight' || e.key == 'd') walkStop();
-};
+// document.onkeydown = (e) => {
+//     // if (e.repeat || pc.energyVal < 1) return;
+//     if (e.repeat) return;
+//     // console.log(e.key)
+//     let k = e.key;
+//     // if (k == ' ') {
+//     //     let target = pcAttack();
+//     //     if (target) console.log(target);
+//     // } //攻撃中は移動したくない
+//     // if (k == 'ArrowLeft' || k == 'a') walk('x', -1);
+//     // if (k == 'ArrowRight' || k == 'd') walk('x', 1);
+//     // if (k == 'ArrowDown' || k == 's') walk('y', 1);
+//     // if (k == 'ArrowUp' || k == 'w') walk('y', -1);
+//     if (k == 'ArrowRight' || k == 'd') walkStart();
+// };
+// document.onkeyup = (e) => {
+//     //     if (pc.energyVal < 1) return;
+//     //     let k = e.key;
+//     //     if (k == 'ArrowLeft' || k == 'a') stop('x');
+//     //     if (k == 'ArrowRight' || k == 'd') stop('x');
+//     //     if (k == 'ArrowDown' || k == 's') stop('y');
+//     //     if (k == 'ArrowUp' || k == 'w') stop('y');
+//     if (e.key == 'ArrowRight' || e.key == 'd') walkStop();
+// };
