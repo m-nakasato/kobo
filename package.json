@@ -12,13 +12,11 @@
         "c8": "^10.1.3",
         "cross-env": "^10.1.0",
         "eslint": "^9.39.1",
-        "eslint-config-prettier": "^10.1.9",
         "html-minifier-terser": "^7.2.0",
         "prettier": "^3.6.2",
         "rollup": "^4.52.0"
     },
     "scripts": {
-        "format": "prettier --check .",
         "lint": "eslint || (echo [error] ESLint failed. >&2 && exit 1)",
         "test": "node --test || (echo [error] Test failed. >&2 && exit 1)",
         "test_c": "c8 --all --include 'packages/**/src/**/*.mjs' --exclude '**/index.mjs' node --test",
