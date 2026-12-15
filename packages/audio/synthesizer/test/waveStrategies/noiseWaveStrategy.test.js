@@ -10,7 +10,7 @@ let mockAudioCtx = {
     createBuffer: (numOfChannels, length, sampleRate) => {
         return {
             // eslint-disable-next-line no-unused-vars
-            getChannelData: (channel) => new Float32Array(length),
+            getChannelData: channel => new Float32Array(length),
         };
     },
 };
@@ -29,7 +29,7 @@ test('noiseWaveStrategy generates noise buffer', () => {
     const source = noiseWaveStrategy.generateSource(periods, mockAudioCtx);
 
     assert.strictEqual(source.length, periods.length);
-    source.forEach((buffer) => {
+    source.forEach(buffer => {
         assert.ok(buffer.getChannelData(0) instanceof Float32Array);
         assert.strictEqual(buffer.getChannelData(0).length, mockAudioCtx.sampleRate);
     });

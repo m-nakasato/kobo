@@ -24,7 +24,9 @@ export function validateBlitCharacterArgs(
     }
     if (
         pixels.length !== pixelCount ||
-        !Array.from(pixels).every((pixel) => Number.isInteger(pixel) && pixel >= 0 && pixel < 16)
+        !Array.from(pixels).every(
+            (pixel) => Number.isInteger(pixel) && pixel >= 0 && pixel < 16,
+        )
     ) {
         throw new RangeError('pixels must contain 64 integer indices from 0 to 15');
     }
@@ -44,7 +46,10 @@ export function validateBlitCharacterArgs(
         validatedPaletteEntries.add(pixel);
 
         const rgb = palette[pixel];
-        if ((!Array.isArray(rgb) && !ArrayBuffer.isView(rgb)) || rgb.length !== 3) {
+        if (
+            (!Array.isArray(rgb) && !ArrayBuffer.isView(rgb)) ||
+            rgb.length !== 3
+        ) {
             throw new RangeError(`palette entry ${pixel} must be an RGB triplet`);
         }
         for (const channel of rgb) {

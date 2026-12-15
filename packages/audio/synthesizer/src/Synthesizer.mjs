@@ -63,6 +63,6 @@ export class Synthesizer {
         return { end: endTime };
     }
     discard() {
-        Object.keys(this.#tasks).forEach((key) => this.#tasks[key].stop());
+        Object.keys(this.#tasks).forEach(key => this.#tasks[key].stop());
     }
 }

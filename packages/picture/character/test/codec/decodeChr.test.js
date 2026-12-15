@@ -12,11 +12,7 @@ test('decodeChr decodes packed values for each supported bit depth', () => {
     const cases = [
         [2, Array(16).fill(0x1b), (i) => i % 4],
         [3, Array(8).fill([0x05, 0x39, 0x77]).flat(), (i) => i % 8],
-        [
-            4,
-            Array.from({ length: 32 }, (_, i) => (((i % 8) * 2) << 4) | ((i % 8) * 2 + 1)),
-            (i) => i % 16,
-        ],
+        [4, Array.from({ length: 32 }, (_, i) => (((i % 8) * 2) << 4) | ((i % 8) * 2 + 1)), (i) => i % 16],
     ];
 
     for (const [bitsPerPixel, byteValues, expectedValue] of cases) {

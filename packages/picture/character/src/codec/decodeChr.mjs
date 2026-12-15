@@ -1,4 +1,7 @@
-import { validateDecodeChrArgs, validateDecodeChrByteLength } from '../validators/decodeChr.mjs';
+import {
+    validateDecodeChrArgs,
+    validateDecodeChrByteLength,
+} from '../validators/decodeChr.mjs';
 
 export function decodeChr(base64Str, bitsPerPixel = 4) {
     if (__DEV__) {
