@@ -108,7 +108,10 @@ const CHR = (
 const PLT = [
     '0F3fbfFAA0002AE2ca0AF00f03F197ab78c886D', // mario
     '200613412000653540633666655320013244355',
-].map((encoded) => [[0, 0, 0], ...decodePlt(encoded).map((hsv) => hsv2rgb(...hsv))]);
+].map((encoded) => [
+    [0, 0, 0],
+    ...decodePlt(encoded).map((hsv) => hsv2rgb(...hsv)),
+]);
 console.log(PLT);
 
 // x, y, plt, chr: [chr, flipH, flipV, priority]
