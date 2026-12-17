@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import eslintConfigPrettier from 'eslint-config-prettier';
 
 export default [
     {
@@ -42,9 +43,7 @@ export default [
             'no-else-return': 'warn',
             'no-empty-function': 'warn',
             'no-eq-null': 'warn',
-            'no-extra-semi': 'error',
             'no-invalid-this': 'warn',
-            'no-multi-spaces': 'warn',
             'no-new': 'warn',
             'no-param-reassign': 'warn',
             'no-self-compare': 'warn',
@@ -53,10 +52,15 @@ export default [
             'no-unused-expressions': 'warn',
             'no-use-before-define': 'warn',
             'no-useless-return': 'warn',
-            'quote-props': ['warn', 'consistent'],
             'radix': 'warn',
             'require-await': 'warn',
             'yoda': 'warn',
+        },
+    },
+    {
+        files: ['lab/**/*.{js,mjs}'],
+        rules: {
+            'no-sparse-arrays': 'off',
         },
     },
     {
@@ -70,4 +74,5 @@ export default [
             },
         },
     },
+    eslintConfigPrettier,
 ];
