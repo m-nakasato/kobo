@@ -9,7 +9,10 @@ test('encodeChr encodes 64 pixel values without Base64 padding', () => {
     const character = encodeChr(pixels);
 
     assert.equal(character.length, 43);
-    assert.deepEqual(decodeChr(character), pixels.map((pixel) => Number.parseInt(pixel, 16)));
+    assert.deepEqual(
+        decodeChr(character),
+        pixels.map((pixel) => Number.parseInt(pixel, 16)),
+    );
 });
 
 test('encodeChr packs values for each supported bit depth', () => {
@@ -20,17 +23,25 @@ test('encodeChr packs values for each supported bit depth', () => {
     ];
 
     for (const [bitsPerPixel, expectedBytes, valueCount] of cases) {
-        const pixels = Array.from({ length: 64 }, (_, i) => (i % valueCount).toString(16).toUpperCase());
+        const pixels = Array.from({ length: 64 }, (_, i) =>
+            (i % valueCount).toString(16).toUpperCase(),
+        );
         const expected = Uint8Array.from(expectedBytes).toBase64({ omitPadding: true });
 
         assert.equal(encodeChr(pixels, bitsPerPixel), expected);
-        assert.deepEqual(decodeChr(expected, bitsPerPixel), pixels.map((pixel) => Number.parseInt(pixel, 16)));
+        assert.deepEqual(
+            decodeChr(expected, bitsPerPixel),
+            pixels.map((pixel) => Number.parseInt(pixel, 16)),
+        );
     }
 });
 
 test('encodeChr rejects an invalid pixel count or value', () => {
     assert.throws(() => encodeChr(Array(63).fill('0')), /Expected 64 hexadecimal pixel values/);
-    assert.throws(() => encodeChr([...Array(63).fill('0'), 'G']), /Expected 64 hexadecimal pixel values/);
+    assert.throws(
+        () => encodeChr([...Array(63).fill('0'), 'G']),
+        /Expected 64 hexadecimal pixel values/,
+    );
 });
 
 test('encodeChr rejects values that exceed the selected bit depth', () => {
