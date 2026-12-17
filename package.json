@@ -18,6 +18,7 @@
         "rollup": "^4.52.0"
     },
     "scripts": {
+        "format": "prettier --check .",
         "lint": "eslint || (echo [error] ESLint failed. >&2 && exit 1)",
         "test": "node --test || (echo [error] Test failed. >&2 && exit 1)",
         "test_c": "c8 --all --include 'packages/**/src/**/*.mjs' --exclude '**/index.mjs' node --test",
