@@ -37,7 +37,7 @@ const tableWaves = [
 // ].filter(Boolean);
 const FC_PERIODS = [4068, 2034, 1016, 762, 508, 380, 254, 202, 160, 128, 96, 64, 32, 16, 8, 4];
 let periods = [
-    ...new Set(FC_PERIODS.map(fcp => Math.round((audioCtx.sampleRate / 1789772.5) * fcp))),
+    ...new Set(FC_PERIODS.map((fcp) => Math.round((audioCtx.sampleRate / 1789772.5) * fcp))),
 ].filter(Boolean);
 console.log(periods);
 const noiseWaves = [

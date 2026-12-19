@@ -5,7 +5,7 @@ import { spn2freq } from '../../src/utils/spn2freq.mjs';
 
 global.__DEV__ = true;
 
-test('spn2freq normal cases', t => {
+test('spn2freq normal cases', (t) => {
     t.test('A4 -> 440Hz', () => {
         assert.strictEqual(spn2freq('A4'), 440);
     });
@@ -15,7 +15,7 @@ test('spn2freq normal cases', t => {
     });
 });
 
-test('spn2freq invalid input', t => {
+test('spn2freq invalid input', (t) => {
     t.test('undefined', () => {
         assert.throws(() => spn2freq(), /SPN must be a string: undefined/);
     });
@@ -49,7 +49,7 @@ test('spn2freq invalid input', t => {
     });
 });
 
-test('spn2freq edge cases', t => {
+test('spn2freq edge cases', (t) => {
     t.test('Lowest valid note A0', () => {
         assert.strictEqual(spn2freq('A0'), 27.5);
     });
