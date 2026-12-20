@@ -11,9 +11,6 @@ dist/
 # Logs
 *.log
 
-# Test coverage
-coverage/
-
 # Temporary files
 *.tmp
 *.bak
