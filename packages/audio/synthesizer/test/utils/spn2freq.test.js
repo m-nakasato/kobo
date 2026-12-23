@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 // import util from 'node:util';
 import { spn2freq } from '../../src/utils/spn2freq.mjs';
+import { num2freq } from '../../src/utils/num2freq.mjs';
+import { lfsr } from '../../src/utils/lfsr.mjs';
+import { lfo } from '../../src/utils/lfo.mjs';
 
 global.__DEV__ = true;
 
@@ -52,6 +55,77 @@ test('spn2freq invalid input', (t) => {
 test('spn2freq edge cases', (t) => {
     t.test('Lowest valid note A0', () => {
         assert.strictEqual(spn2freq('A0'), 27.5);
+    });
+
+    test('num2freq covers MIDI boundaries and rejects invalid values', () => {
+        assert.strictEqual(num2freq(69), 440);
+        assert.strictEqual(num2freq(0), 55 * 2 ** ((0 - 33) / 12));
+        assert.throws(() => num2freq('69'), {
+            name: 'TypeError',
+            message: 'Input must be a number: 69',
+        });
+        assert.throws(() => num2freq(-1), {
+            name: 'RangeError',
+            message: 'MIDI note number must be between 0 and 127: -1',
+        });
+        assert.throws(() => num2freq(128), RangeError);
+    });
+
+    test('lfsr validates tap positions and generates bounded bits', () => {
+        assert.throws(() => lfsr(2), {
+            name: 'RangeError',
+            message: 'tapPosition must be 1 or 6',
+        });
+        for (const tapPosition of [1, 6]) {
+            const nextBit = lfsr(tapPosition);
+            for (let i = 0; i < 100; i++) {
+                assert.ok([0, 1].includes(nextBit()));
+            }
+        }
+    });
+
+    test('lfo validates arguments and connects oscillator gain', () => {
+        const originalOscillatorNode = global.OscillatorNode;
+        const originalGainNode = global.GainNode;
+        const gainTarget = {};
+        let oscillatorOptions;
+        let gainOptions;
+
+        global.OscillatorNode = class {
+            constructor(audioCtx, options) {
+                oscillatorOptions = options;
+            }
+            start() {}
+            connect(target) {
+                target.source = this;
+                return target;
+            }
+        };
+        global.GainNode = class {
+            constructor(audioCtx, options) {
+                gainOptions = options;
+                this.connect = (target) => {
+                    gainTarget.connected = target;
+                    return target;
+                };
+            }
+        };
+
+        try {
+            const target = {};
+            lfo({}, target, 0.25, 5, 'triangle');
+            assert.deepEqual(oscillatorOptions, { frequency: 5, type: 'triangle' });
+            assert.deepEqual(gainOptions, { gain: 0.25 });
+            assert.equal(gainTarget.connected, target);
+            assert.throws(() => lfo(null, {}, 1), /audioCtx/);
+            assert.throws(() => lfo({}, null, 1), /target/);
+            assert.throws(() => lfo({}, {}, -1), /depth/);
+            assert.throws(() => lfo({}, {}, 1, 0), /rate/);
+            assert.throws(() => lfo({}, {}, 1, 5, null), /wave/);
+        } finally {
+            global.OscillatorNode = originalOscillatorNode;
+            global.GainNode = originalGainNode;
+        }
     });
 
     t.test('Highest valid note C8', () => {

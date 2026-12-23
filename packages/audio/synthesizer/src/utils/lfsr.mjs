@@ -3,6 +3,11 @@
  * @param {number} [tapPosition=1] - 1: long-period (32,767 bit (default)), 6: short-period (93 bit)
  */
 export function lfsr(tapPosition = 1) {
+    if (__DEV__) {
+        if (!Number.isInteger(tapPosition) || ![1, 6].includes(tapPosition))
+            throw new RangeError('tapPosition must be 1 or 6');
+    }
+
     let register = 1;
     let get1Bit = (b, n) => (b & (1 << n)) >> n;
     return () => {
