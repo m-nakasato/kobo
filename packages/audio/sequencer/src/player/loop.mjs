@@ -1,13 +1,9 @@
 import { play } from './play.mjs';
 import { getPlaytime } from './getPlaytime.mjs';
+import { validateLoopArgs } from '../validators/loop.mjs';
 
 export const loop = (synthesizers, playbackData, kms) => {
-    if (__DEV__) {
-        if (!Array.isArray(synthesizers)) throw new TypeError('synthesizers must be an array');
-        if (!Array.isArray(playbackData)) throw new TypeError('playbackData must be an array');
-        if (kms === null || typeof kms !== 'object') throw new TypeError('kms must be an object');
-        if (!Array.isArray(kms.seq)) throw new TypeError('seq must be an array');
-    }
+    if (__DEV__) validateLoopArgs(synthesizers, playbackData, kms);
 
     let nextStartTime = play(synthesizers, playbackData, kms.seq);
     const playtime = getPlaytime(kms);

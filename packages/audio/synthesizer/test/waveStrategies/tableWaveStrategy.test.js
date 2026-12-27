@@ -44,3 +44,8 @@ test('tableWaveStrategy creates OscillatorNode with correct frequency', () => {
     assert.strictEqual(oscillatorNode.frequency, 220);
     assert.strictEqual(oscillatorNode.type, 'custom');
 });
+
+test('tableWaveStrategy validates arguments', () => {
+    assert.throws(() => tableWaveStrategy.generateSource('not-hex', {}), /hexadecimal/);
+    assert.throws(() => tableWaveStrategy.generateSource('FF', null), /audioCtx/);
+});

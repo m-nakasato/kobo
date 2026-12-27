@@ -45,3 +45,8 @@ test('noiseWaveStrategy creates source node with correct buffer', () => {
     assert.strictEqual(sourceNode.buffer, source[pitch]);
     assert.strictEqual(sourceNode.loop, true);
 });
+
+test('noiseWaveStrategy validates arguments', () => {
+    assert.throws(() => noiseWaveStrategy.generateSource([], mockAudioCtx), /positive integers/);
+    assert.throws(() => noiseWaveStrategy.generateSource([1], null), /audioCtx/);
+});

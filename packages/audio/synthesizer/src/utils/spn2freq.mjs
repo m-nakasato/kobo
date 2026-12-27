@@ -1,12 +1,7 @@
+import { validateSpn2FreqArgs } from '../validators/utils.mjs';
+
 export function spn2freq(spn) {
-    if (__DEV__) {
-        if (typeof spn !== 'string') {
-            throw new TypeError(`SPN must be a string: ${spn}`);
-        }
-        if (!spn.match(/^[A-G]#?\d$/)) {
-            throw new Error(`Invalid SPN format: ${spn}`);
-        }
-    }
+    if (__DEV__) validateSpn2FreqArgs(spn);
     const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
     let noteName = spn.slice(0, -1);
     let octaveNum = Number(spn.slice(-1));

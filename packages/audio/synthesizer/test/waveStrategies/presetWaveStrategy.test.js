@@ -31,3 +31,7 @@ test('presetWaveStrategy creates OscillatorNode with correct frequency', () => {
     assert.strictEqual(oscillatorNode.frequency, 880);
     assert.strictEqual(oscillatorNode.type, sourceType);
 });
+
+test('presetWaveStrategy validates oscillator type', () => {
+    assert.throws(() => presetWaveStrategy.generateSource('invalid'), /oscillator type/);
+});

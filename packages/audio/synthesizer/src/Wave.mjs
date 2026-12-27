@@ -1,8 +1,11 @@
+import { validateWaveArgs } from './validators/wave.mjs';
+
 export class Wave {
     #audioCtx;
     #strategy;
     #source;
     constructor(audioCtx, strategy, material, helper) {
+        if (__DEV__) validateWaveArgs(audioCtx, strategy, material, helper);
         this.#audioCtx = audioCtx;
         this.#strategy = strategy;
         this.#source = strategy.generateSource(material, audioCtx, helper);

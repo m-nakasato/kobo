@@ -1,8 +1,10 @@
 import { num2freq } from '../utils/num2freq.mjs';
 import { dft } from '../utils/dft.mjs';
+import { validateTableWaveArgs } from '../validators/wave.mjs';
 
 export const tableWaveStrategy = {
     generateSource: (table, audioCtx) => {
+        if (__DEV__) validateTableWaveArgs(table, audioCtx);
         let d = [];
         for (let i = 0; i < table.length; i++) {
             d[i] = parseInt(table.charAt(i), 16);

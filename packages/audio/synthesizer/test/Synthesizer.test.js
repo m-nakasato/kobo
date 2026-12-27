@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Synthesizer } from '../src/index.mjs';
+import { Synthesizer, Wave } from '../src/index.mjs';
 
 global.__DEV__ = true;
 
@@ -63,6 +63,21 @@ test('Synthesizer.play validates options and plays a source', () => {
 
         assert.deepEqual(synthesizer.play(69, { dur: 0.5, sta: 2, vol: 0.8 }), {
             end: 2.5,
+        });
+
+        test('Synthesizer and Wave validate public constructor arguments', () => {
+            assert.throws(() => new Synthesizer(null, [], () => {}), /audioCtx/);
+            assert.throws(() => new Synthesizer({}, [], () => {}), /waves/);
+            assert.throws(() => new Synthesizer({}, [{}], null), /lfo/);
+            assert.throws(
+                () =>
+                    new Wave(
+                        {},
+                        { generateSource: () => [], createSourceNode: () => ({}) },
+                        undefined,
+                    ),
+                /material/,
+            );
         });
         assert.throws(() => synthesizer.play(-1), /Invalid note number/);
         assert.throws(() => synthesizer.play(69, { mod: 2 }), /Invalid mode/);

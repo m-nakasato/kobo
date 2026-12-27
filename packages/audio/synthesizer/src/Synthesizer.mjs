@@ -1,4 +1,5 @@
 import { validatePlayArgs } from './validators/play.mjs';
+import { validateSynthesizerArgs } from './validators/synthesizer.mjs';
 
 export class Synthesizer {
     #audioCtx;
@@ -7,6 +8,7 @@ export class Synthesizer {
     #analyserNode;
     #tasks = {};
     constructor(audioCtx, waves, lfo, analyserNode) {
+        if (__DEV__) validateSynthesizerArgs(audioCtx, waves, lfo, analyserNode);
         this.#audioCtx = audioCtx;
         this.#waves = waves;
         this.#lfo = lfo;

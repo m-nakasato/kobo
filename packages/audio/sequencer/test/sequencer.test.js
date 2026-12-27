@@ -59,8 +59,8 @@ test('getPlaytime respects time, loop, and measure count', () => {
     assert.throws(() => getPlaytime({ bpm: 0, seq: [] }), /bpm must be/);
 });
 
-test('getPlaytime defaults an omitted time signature to 4/4', () => {
-    assert.equal(getPlaytime({ bpm: 120, seq: [0, 1] }), 4);
+test('getPlaytime requires a time signature', () => {
+    assert.throws(() => getPlaytime({ bpm: 120, seq: [0, 1] }), TypeError);
 });
 
 test('play advances tracks and returns the longest end time', () => {
@@ -105,6 +105,7 @@ test('stop discards every synthesizer', () => {
 
 test('loop validates arguments and invokes playback', () => {
     let intervalCallback;
+    let playCount = 0;
     const originalSetInterval = global.setInterval;
     global.setInterval = (callback) => {
         intervalCallback = callback;
@@ -114,9 +115,16 @@ test('loop validates arguments and invokes playback', () => {
     try {
         const kms = { bpm: 60, time: '4/4', seq: [0], loop: 0 };
         const playbackData = [[[[60, { dur: 0.5 }]]]];
-        const synthesizer = { play: () => ({ end: 0.5 }) };
+        const synthesizer = {
+            play: () => {
+                playCount++;
+                return { end: 0.5 };
+            },
+        };
         assert.equal(loop([synthesizer], playbackData, kms), 123);
         assert.equal(typeof intervalCallback, 'function');
+        intervalCallback();
+        assert.equal(playCount, 2);
     } finally {
         global.setInterval = originalSetInterval;
     }

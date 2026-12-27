@@ -1,5 +1,8 @@
+import { validateNoiseWaveArgs } from '../validators/wave.mjs';
+
 export const noiseWaveStrategy = {
     generateSource: (periods = [1], audioCtx, randomNumberGenerator = Math.random) => {
+        if (__DEV__) validateNoiseWaveArgs(periods, audioCtx, randomNumberGenerator);
         let sr = audioCtx.sampleRate,
             source = [];
         periods.forEach((period, noteNumber) => {
