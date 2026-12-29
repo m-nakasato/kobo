@@ -1,4 +1,5 @@
 import { validatePlayArgs } from './validators/play.mjs';
+import { validateEnvelopeArgs, validateSynthesizerArgs } from './validators/synthesizer.mjs';
 
 export class Synthesizer {
     #audioCtx;
@@ -7,12 +8,14 @@ export class Synthesizer {
     #analyserNode;
     #tasks = {};
     constructor(audioCtx, waves, lfo, analyserNode) {
+        if (__DEV__) validateSynthesizerArgs(audioCtx, waves, lfo, analyserNode);
         this.#audioCtx = audioCtx;
         this.#waves = waves;
         this.#lfo = lfo;
         this.#analyserNode = analyserNode;
     }
     static envelope(gain, startTime, endTime, volume, envelope) {
+        if (__DEV__) validateEnvelopeArgs(gain, startTime, endTime, volume, envelope);
         let [a = 0.01, d = 0.01, s = 0.5, r = 0.01] = envelope;
         gain.setValueAtTime(0, startTime);
         gain.linearRampToValueAtTime(volume, startTime + a);

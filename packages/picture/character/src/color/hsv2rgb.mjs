@@ -2,7 +2,7 @@ import { validateHsv2RgbArgs } from '../validators/hsv2rgb.mjs';
 
 export function hsv2rgb(h, s, v, colorDepth = 16) {
     if (__DEV__) {
-        validateHsv2RgbArgs(colorDepth);
+        validateHsv2RgbArgs(h, s, v, colorDepth);
     }
 
     const hue = h / colorDepth + 0.02;

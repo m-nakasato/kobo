@@ -1,4 +1,8 @@
+import { validatePlayArgs } from '../validators/play.mjs';
+
 export const play = (synthesizers, playbackData, seq, startSeq = 0, startTime = 0) => {
+    if (__DEV__) validatePlayArgs(synthesizers, playbackData, seq, startSeq, startTime);
+
     let end = 0;
     playbackData.forEach((track, tid) => {
         let nextTime = startTime;

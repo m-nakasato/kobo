@@ -22,3 +22,18 @@ test('hsv2rgb rejects invalid color depths', () => {
         });
     }
 });
+
+test('hsv2rgb rejects invalid HSV components', () => {
+    for (const [h, s, v] of [
+        [-1, 0, 0],
+        [16, 0, 0],
+        [0, -1, 0],
+        [0, 16, 0],
+        [0, 0, -1],
+        [0, 0, 16],
+        [0.5, 0, 0],
+        [0, '1', 0],
+    ]) {
+        assert.throws(() => hsv2rgb(h, s, v), RangeError);
+    }
+});

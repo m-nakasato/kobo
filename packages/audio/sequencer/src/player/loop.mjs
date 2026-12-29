@@ -1,7 +1,10 @@
 import { play } from './play.mjs';
 import { getPlaytime } from './getPlaytime.mjs';
+import { validateLoopArgs } from '../validators/loop.mjs';
 
 export const loop = (synthesizers, playbackData, kms) => {
+    if (__DEV__) validateLoopArgs(synthesizers, playbackData, kms);
+
     let nextStartTime = play(synthesizers, playbackData, kms.seq);
     const playtime = getPlaytime(kms);
     console.log('playtime:', playtime, 'sec');

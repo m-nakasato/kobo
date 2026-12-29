@@ -2,7 +2,11 @@
  * Generates a linear-feedback shift register (LFSR) function.
  * @param {number} [tapPosition=1] - 1: long-period (32,767 bit (default)), 6: short-period (93 bit)
  */
+import { validateLfsrArgs } from '../validators/utils.mjs';
+
 export function lfsr(tapPosition = 1) {
+    if (__DEV__) validateLfsrArgs(tapPosition);
+
     let register = 1;
     let get1Bit = (b, n) => (b & (1 << n)) >> n;
     return () => {
