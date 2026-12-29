@@ -1,4 +1,4 @@
-import { validateNoiseWaveArgs } from '../validators/wave.mjs';
+import { validateNoiseWaveArgs, validateCreateSourceNodeArgs } from '../validators/wave.mjs';
 
 export const noiseWaveStrategy = {
     generateSource: (periods = [1], audioCtx, randomNumberGenerator = Math.random) => {
@@ -17,6 +17,7 @@ export const noiseWaveStrategy = {
         return source;
     },
     createSourceNode: (audioCtx, source, noteNumber) => {
+        if (__DEV__) validateCreateSourceNodeArgs(audioCtx, source, noteNumber);
         return new AudioBufferSourceNode(audioCtx, {
             buffer: source[noteNumber],
             loop: true,

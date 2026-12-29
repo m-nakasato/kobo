@@ -32,6 +32,12 @@ test('presetWaveStrategy creates OscillatorNode with correct frequency', () => {
     assert.strictEqual(oscillatorNode.type, sourceType);
 });
 
+test('presetWaveStrategy validates createSourceNode arguments', () => {
+    assert.throws(() => presetWaveStrategy.createSourceNode(null, 'sine', 69), /audioCtx/);
+    assert.throws(() => presetWaveStrategy.createSourceNode({}, null, 69), /source/);
+    assert.throws(() => presetWaveStrategy.createSourceNode({}, 'sine', 128), /noteNumber/);
+});
+
 test('presetWaveStrategy validates oscillator type', () => {
     assert.throws(() => presetWaveStrategy.generateSource('invalid'), /oscillator type/);
 });

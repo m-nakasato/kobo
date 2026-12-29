@@ -24,6 +24,34 @@ test('Synthesizer.envelope schedules attack, sustain, release', () => {
     assert.equal(calls[4][2], 12);
 });
 
+test('Synthesizer.envelope validates method arguments', () => {
+    const gain = {
+        setValueAtTime() {},
+        linearRampToValueAtTime() {},
+    };
+    assert.throws(() => Synthesizer.envelope(null, 0, 1, 1, []), /gain/);
+    assert.throws(() => Synthesizer.envelope(gain, -1, 1, 1, []), /startTime/);
+    assert.throws(() => Synthesizer.envelope(gain, 0, -1, 1, []), /endTime/);
+    assert.throws(() => Synthesizer.envelope(gain, 0, 1, -1, []), /volume/);
+    assert.throws(() => Synthesizer.envelope(gain, 0, 1, 1, [1, 'bad']), /envelope/);
+});
+
+test('Synthesizer and Wave validate public constructor arguments', () => {
+    assert.throws(() => new Synthesizer(null, [], () => {}), /audioCtx/);
+    assert.throws(() => new Synthesizer({}, [], () => {}), /waves/);
+    assert.throws(() => new Synthesizer({}, [{}], null), /lfo/);
+    assert.throws(
+        () => new Wave({}, { generateSource: () => [], createSourceNode: () => ({}) }, undefined),
+        /material/,
+    );
+});
+
+test('Wave validates getSourceNode arguments', () => {
+    const wave = new Wave({}, { generateSource: () => [], createSourceNode: () => ({}) }, []);
+    assert.throws(() => wave.getSourceNode('69'), /noteNumber/);
+    assert.throws(() => wave.getSourceNode(128), /noteNumber/);
+});
+
 test('Synthesizer.play validates options and plays a source', () => {
     const originalGainNode = global.GainNode;
     const gainNode = {
@@ -65,20 +93,6 @@ test('Synthesizer.play validates options and plays a source', () => {
             end: 2.5,
         });
 
-        test('Synthesizer and Wave validate public constructor arguments', () => {
-            assert.throws(() => new Synthesizer(null, [], () => {}), /audioCtx/);
-            assert.throws(() => new Synthesizer({}, [], () => {}), /waves/);
-            assert.throws(() => new Synthesizer({}, [{}], null), /lfo/);
-            assert.throws(
-                () =>
-                    new Wave(
-                        {},
-                        { generateSource: () => [], createSourceNode: () => ({}) },
-                        undefined,
-                    ),
-                /material/,
-            );
-        });
         assert.throws(() => synthesizer.play(-1), /Invalid note number/);
         assert.throws(() => synthesizer.play(69, { mod: 2 }), /Invalid mode/);
 

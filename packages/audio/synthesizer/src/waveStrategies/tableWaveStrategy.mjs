@@ -1,6 +1,6 @@
 import { num2freq } from '../utils/num2freq.mjs';
 import { dft } from '../utils/dft.mjs';
-import { validateTableWaveArgs } from '../validators/wave.mjs';
+import { validateTableWaveArgs, validateCreateSourceNodeArgs } from '../validators/wave.mjs';
 
 export const tableWaveStrategy = {
     generateSource: (table, audioCtx) => {
@@ -12,6 +12,7 @@ export const tableWaveStrategy = {
         return new PeriodicWave(audioCtx, dft(d, 512));
     },
     createSourceNode: (audioCtx, source, noteNumber) => {
+        if (__DEV__) validateCreateSourceNodeArgs(audioCtx, source, noteNumber);
         return new OscillatorNode(audioCtx, {
             'periodicWave': source,
             'frequency': num2freq(noteNumber),

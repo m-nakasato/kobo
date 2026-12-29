@@ -37,3 +37,18 @@ export function validateTableWaveArgs(table, audioCtx) {
     if (audioCtx === null || typeof audioCtx !== 'object')
         throw new TypeError('audioCtx must be an object');
 }
+
+export function validateCreateSourceNodeArgs(audioCtx, source, noteNumber) {
+    if (audioCtx === null || typeof audioCtx !== 'object')
+        throw new TypeError('audioCtx must be an object');
+    if (source === null || source === undefined) throw new TypeError('source is required');
+    if (typeof noteNumber !== 'number') throw new TypeError('noteNumber must be a number');
+    if (!Number.isInteger(noteNumber) || noteNumber < 0 || noteNumber > 127)
+        throw new RangeError('noteNumber must be an integer from 0 to 127');
+}
+
+export function validateGetSourceNodeArgs(noteNumber) {
+    if (typeof noteNumber !== 'number') throw new TypeError('noteNumber must be a number');
+    if (!Number.isInteger(noteNumber) || noteNumber < 0 || noteNumber > 127)
+        throw new RangeError('noteNumber must be an integer from 0 to 127');
+}

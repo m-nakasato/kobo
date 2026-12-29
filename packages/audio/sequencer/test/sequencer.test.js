@@ -52,6 +52,11 @@ test('parse rejects invalid KMS arguments', () => {
         () => parse({ bpm: 120, track: ['60'], seq: [0], loop: 1, opt: [[{}]] }),
         /loop must be an integer measure index/,
     );
+    assert.throws(() => parse({ bpm: 120, track: ['60'], seq: '0', opt: [[{}]] }), /seq/);
+    assert.throws(
+        () => parse({ bpm: 120, value: 8, track: ['60'], seq: [0], opt: [[{}]] }),
+        /value/,
+    );
 });
 
 test('getPlaytime respects time, loop, and measure count', () => {
@@ -59,8 +64,8 @@ test('getPlaytime respects time, loop, and measure count', () => {
     assert.throws(() => getPlaytime({ bpm: 0, seq: [] }), /bpm must be/);
 });
 
-test('getPlaytime requires a time signature', () => {
-    assert.throws(() => getPlaytime({ bpm: 120, seq: [0, 1] }), TypeError);
+test('getPlaytime defaults an omitted time signature to 4/4', () => {
+    assert.equal(getPlaytime({ bpm: 120, seq: [0, 1] }), 4);
 });
 
 test('play advances tracks and returns the longest end time', () => {

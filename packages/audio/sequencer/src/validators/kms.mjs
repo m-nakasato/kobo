@@ -13,7 +13,10 @@ export function validateKmsArgs(kms) {
     ) {
         throw new TypeError("time must be '2/4', '3/4', or '4/4'");
     }
-    if (kms.value !== undefined && !/^(1|2|4|8|16|32)\.?t?$/.test(kms.value)) {
+    if (
+        kms.value !== undefined &&
+        (typeof kms.value !== 'string' || !/^(1|2|4|8|16|32)\.?t?$/.test(kms.value))
+    ) {
         throw new TypeError('value must be a valid note value');
     }
     if (kms.loop !== undefined && (!Number.isInteger(kms.loop) || kms.loop < 0)) {
